@@ -5,15 +5,30 @@ export const STUDIO = {
   owner: 'Wallace dos Anjos',
 };
 
-export type MenuLink = { label: string; href?: string; note?: string; icon: 'play' | 'apple' | 'heart' | 'book' };
+export type MenuLink = { label: string; href?: string; note?: string; icon: 'heart' | 'book' };
+
+export type StoreBadge = { href: string; badge: string; alt: string; width: number; height: number };
 
 export const THE_SYSTEM = {
   name: 'The System',
-  pitch: 'Sua rotina vira um RPG.',
-  links: [
-    { label: 'Android', href: 'https://play.google.com/store/apps/details?id=com.thesystem.app', icon: 'play' },
-    { label: 'iOS', href: 'https://apps.apple.com/br/app/the-system/id6819947961', icon: 'apple' },
-  ] satisfies MenuLink[],
+  meta: 'Grátis · Android e iPhone',
+  pitch: 'Sua rotina vira um jogo: missões diárias, XP e rank de E a S.',
+  stores: [
+    {
+      href: 'https://play.google.com/store/apps/details?id=com.thesystem.app',
+      badge: 'img/badge-google-play.png',
+      alt: 'Disponível no Google Play',
+      width: 393,
+      height: 114,
+    },
+    {
+      href: 'https://apps.apple.com/br/app/the-system/id6819947961',
+      badge: 'img/badge-app-store.png',
+      alt: 'Baixar na App Store',
+      width: 394,
+      height: 114,
+    },
+  ] satisfies StoreBadge[],
 };
 
 export const ADVENTO = {

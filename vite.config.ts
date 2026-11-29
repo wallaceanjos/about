@@ -7,6 +7,15 @@ export default defineConfig(({ command }) => {
   return {
     base: command === 'build' ? '/about/' : '/',
     plugins: [react(), tailwindcss()],
+    // Duas páginas: o about e a página de download do The System (stories e DM), que reaproveita a primeira dobra.
+    build: {
+      rollupOptions: {
+        input: {
+          main: path.resolve(__dirname, 'index.html'),
+          theSystem: path.resolve(__dirname, 'the-system/index.html'),
+        },
+      },
+    },
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '.'),

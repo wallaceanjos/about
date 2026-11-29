@@ -1,7 +1,7 @@
-@import url('https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Anton&family=Poppins:wght@400;500;600&family=Space+Mono:wght@400;700&display=swap');
 @import "tailwindcss";
 
-/* Identidade do The System: preto absoluto + violeta, Anton no nome dos jogos, Poppins no resto. */
+/* Identidade do The System: preto absoluto + violeta, Anton nas manchetes, Poppins no resto. */
 @theme {
   --font-display: "Anton", Impact, sans-serif;
   --font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif;
@@ -18,6 +18,8 @@
 :root {
   color-scheme: dark;
   background: #000;
+  --m: clamp(16px, 2vw, 28px);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 body {
@@ -27,24 +29,399 @@ body {
   color: var(--color-ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
 }
 
-/* Janela HUD: cantos superior-esquerdo e inferior-direito chanfrados; a borda é o fundo do .frame-*. */
-.hud {
-  --cut: 20px;
-  clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+/* A primeira dobra é um perfil: a capa violeta (decoração) em cima e, embaixo, o ícone do app sobre a
+   divisão, o nome e os selos — o que importa. */
+.poster {
+  position: relative;
+  min-height: 100svh;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  overflow: hidden;
 }
-.frame-violet {
-  padding: 2px;
+.poster-cover {
+  position: relative;
+  height: 46svh;
+  min-height: 340px;
+  overflow: hidden;
   background: var(--color-violet);
+  color: #fff;
 }
-.frame-gold {
-  padding: 2px;
-  background: var(--color-gold);
+.poster-brand {
+  position: absolute;
+  z-index: 4;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 20px var(--m);
+  font-size: 18px;
+  font-weight: 600;
 }
-.frame-violet > .hud,
-.frame-gold > .hud {
-  --cut: 19px;
+.poster-brand img {
+  height: 28px;
+  width: auto;
+  filter: brightness(0) invert(1);
+}
+.poster-title {
+  position: relative;
+  z-index: 3;
+  max-width: 62vw;
+  min-height: 2.36em;
+  margin: 0;
+  padding: 13svh var(--m) 0;
+  box-sizing: content-box;
+  font-size: clamp(56px, 6.8vw, 116px);
+  /* 1.18: o acento do Á sobe acima das maiúsculas e encostaria na linha de cima com menos. */
+  line-height: 1.18;
+  letter-spacing: -0.015em;
+}
+/* A frase inteira já ocupa o lugar dela, invisível; só a parte digitada aparece. Assim a quebra de
+   linha nunca pula enquanto digita. */
+.poster-ghost {
+  visibility: hidden;
+}
+.poster-caret {
+  position: relative;
+}
+/* Medido na Anton: a caixa da linha começa 1,18em acima da linha de base e as maiúsculas têm 0,86em,
+   então o cursor vai do topo das maiúsculas até a base, como as letras. */
+.poster-caret::after {
+  content: "";
+  position: absolute;
+  left: 0.04em;
+  top: 0.317em;
+  width: 0.07em;
+  height: 0.86em;
+  background: currentColor;
+  animation: caret-blink 1s steps(1) infinite;
+}
+.poster-caret.is-typing::after {
+  animation: none;
+}
+@keyframes caret-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* O celular do vídeo promocional (PhoneFrame/Phone3D): bezel escuro com borda clara, uma espessura
+   de metal atrás e um balanço lento no espaço. Os raios e o bezel são proporcionais ao aparelho. */
+.poster-phone {
+  position: absolute;
+  z-index: 2;
+  top: 7svh;
+  height: 76svh;
+  right: 9vw;
+  aspect-ratio: 0.477;
+  perspective: 1400px;
+}
+.poster-phone-body {
+  position: relative;
+  height: 100%;
+  padding: 2.85%;
+  border: 2px solid rgba(255, 255, 255, 0.28);
+  border-radius: 15.2% / 7.2%;
+  background: linear-gradient(145deg, #3a3542, #08070a 17%, #15121a 80%, #3a3542);
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.45);
+  transform-style: preserve-3d;
+  animation: phone-sway 9s ease-in-out infinite alternate;
+}
+.poster-phone-body::before,
+.poster-phone-body::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  background: #2b2633;
+  transform: translateZ(-7px);
+}
+.poster-phone-body::after {
+  background: #1b1822;
+  transform: translateZ(-14px);
+}
+.poster-phone-screen {
+  height: 100%;
+  overflow: hidden;
+  border-radius: 13.1% / 6.05%;
+  background: #09070d;
+  transform: translateZ(1px);
+}
+.poster-phone-screen video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0;
+}
+@keyframes phone-sway {
+  from {
+    transform: rotateY(-16deg) rotateX(5deg) translateY(0);
+  }
+  to {
+    transform: rotateY(12deg) rotateX(-3deg) translateY(-1.5%);
+  }
+}
+
+.poster-profile {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 var(--m) 40px;
+  text-align: center;
+  background: #000;
+}
+/* O ícone do app, centralizado sobre a divisão, como a foto de um perfil. */
+.poster-icon {
+  width: 200px;
+  margin-top: -100px;
+  padding: 7px;
+  border-radius: 24%;
+  background: #000;
+}
+.poster-icon span {
+  display: block;
+  overflow: hidden;
+  border-radius: 22%;
+}
+.poster-icon img {
+  display: block;
+  width: 100%;
+  height: auto;
+  transform: scale(1.14);
+}
+.poster-name {
+  margin: 16px 0 0;
+  font-size: 40px;
+  font-weight: 700;
+  line-height: 1.15;
+}
+.poster-meta {
+  margin: 4px 0 0;
+  font-size: 18px;
+  color: var(--color-mute);
+}
+.poster-pitch {
+  max-width: 34ch;
+  margin: 12px 0 0;
+  font-size: 20px;
+  line-height: 1.5;
+}
+.poster-stores {
+  display: flex;
+  gap: 12px;
+  margin-top: 22px;
+}
+.poster-stores a {
+  display: block;
+  width: 260px;
+  border-radius: 12px;
+}
+.poster-stores img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+@media (hover: hover) {
+  .poster-stores a:hover {
+    transform: translateY(-3px);
+  }
+}
+
+/* Entrada: a janela abre de baixo para cima (a manchete entra digitando). */
+.poster-phone {
+  animation: poster-open 1.1s var(--ease-out) 180ms both;
+}
+@keyframes poster-open {
+  from {
+    opacity: 0;
+    transform: translateY(8%);
+  }
+}
+
+/* A abertura: o Sistema carrega, os blocos violeta viram "THE SYSTEM" e o pôster abre do centro. */
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  color: #fff;
+}
+.intro-hud {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-content: space-between;
+  padding: 20px var(--m);
+  font: 400 12px/1.6 "Space Mono", ui-monospace, monospace;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  animation:
+    intro-fade-in 300ms ease both,
+    intro-out 300ms ease 1700ms forwards;
+}
+.intro-hud p {
+  margin: 0;
+}
+.intro-hud p:nth-child(even) {
+  text-align: right;
+}
+.intro-hud span {
+  display: block;
+}
+.intro-hud span + span {
+  color: var(--color-mute);
+  font-variant-numeric: tabular-nums;
+}
+.intro-word {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: min(13vw, 160px);
+  line-height: 1;
+  text-transform: uppercase;
+  white-space: nowrap;
+  animation: intro-word-out 260ms ease-in 1900ms forwards;
+}
+.intro-gap {
+  display: inline-block;
+  width: 0.26em;
+}
+.intro-letter {
+  position: relative;
+  isolation: isolate;
+  display: inline-block;
+  margin: 0 0.035em;
+  padding: 0 0.03em;
+  color: transparent;
+  animation:
+    intro-carve 160ms ease calc(850ms + var(--i) * 35ms) both,
+    intro-light 200ms ease 1300ms forwards;
+}
+.intro-letter::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  --cut: 0.12em;
+  inset: 0.1em 0 0.08em;
+  background: var(--color-violet);
+  clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+  animation:
+    intro-block-in 260ms var(--ease-out) calc(150ms + var(--i) * 60ms) both,
+    intro-block-out 200ms ease 1300ms forwards;
+}
+@keyframes intro-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes intro-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes intro-word-out {
+  to {
+    opacity: 0;
+    transform: translateY(-0.12em);
+  }
+}
+@keyframes intro-block-in {
+  from {
+    opacity: 0;
+    transform: scaleY(0.4);
+  }
+}
+@keyframes intro-block-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes intro-carve {
+  from {
+    color: transparent;
+  }
+  to {
+    color: #000;
+  }
+}
+@keyframes intro-light {
+  to {
+    color: #fff;
+  }
+}
+
+/* O pôster abre de um retângulo atrás da palavra até a tela inteira; as entradas dele esperam a abertura. */
+.poster.is-intro {
+  animation: poster-reveal 800ms var(--ease-out) 1700ms both;
+}
+.poster.is-intro .poster-phone {
+  animation-delay: 2050ms;
+}
+/* Escondido até a vez dele; aí surge como um retângulo atrás da palavra e cresce até a tela inteira. */
+@keyframes poster-reveal {
+  0% {
+    clip-path: inset(50% 50% 50% 50%);
+  }
+  1% {
+    clip-path: inset(42% 20% 42% 20%);
+  }
+  100% {
+    clip-path: inset(0);
+  }
+}
+
+@media (max-width: 767px) {
+  .poster-cover {
+    height: 40svh;
+    min-height: 250px;
+  }
+  .poster-title {
+    max-width: none;
+    padding-top: 8svh;
+    font-size: min(14vw, 7.5svh);
+  }
+  .poster-phone {
+    top: 9svh;
+    height: 46svh;
+    right: 5vw;
+  }
+  .poster-profile {
+    padding-bottom: 24px;
+  }
+  .poster-icon {
+    width: 138px;
+    margin-top: -69px;
+    padding: 5px;
+  }
+  .poster-name {
+    margin-top: 12px;
+    font-size: 26px;
+  }
+  .poster-meta {
+    margin-top: 2px;
+    font-size: 14px;
+  }
+  .poster-pitch {
+    max-width: 30ch;
+    margin-top: 10px;
+    font-size: 16px;
+  }
+  .poster-stores {
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .poster-stores a {
+    width: 250px;
+  }
 }
 
 /* Resposta ao toque: o botão afunda um pouco ao ser apertado. */
@@ -65,6 +442,7 @@ body {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     transition-duration: 0.01ms !important;
   }
 }
